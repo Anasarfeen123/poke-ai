@@ -1,79 +1,55 @@
-# Poké AI
+# Rival Battle
 
-Battle a language model at Pokémon. You play in your browser against **Blue**, a cocky rival who picks each move with an AI model and trash-talks you in the chat.
+Battle Blue, a Pokémon rival who thinks for himself and trash-talks you the whole way. It runs in your browser, with no account and nothing to install.
 
-It runs its own copy of [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), so battles use the full competitive rules.
+**[Play it here](https://rival-battle.mobius-api-monitor.workers.dev)**
 
-## How Blue decides
+![A battle in progress: Blue's Pokémon on the far side, yours in front, and Blue taunting you in a speech bubble](docs/battle.png)
 
-1. A rules-based ranker scores every legal move and switch, looking at things like type matchups, entry hazards, setup moves and recovery.
-2. The ranked options and the state of the battle go to the language model.
-3. The model picks one, explains why in a sentence and adds a line in character.
+## Playing
 
-You choose easy, medium or hard before a battle, and can ask for a rematch afterwards.
+You're Red. Choose the classic teams (Red's and Blue's own) or six random Pokémon each, pick who goes first, and pick how good Blue is:
 
-## Run it
-
-You need Python 3.10+ and Node.js 22.
-
-```bash
-git clone https://github.com/Anasarfeen123/poke-ai.git
-cd poke-ai
-
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-cd pokemon-showdown
-npm install
-node build
-cd ..
-```
-
-Then [choose a model](#choose-a-model) and start it, for example with Ollama:
-
-```bash
-ollama pull qwen2.5:7b
-python play.py --provider ollama
-```
-
-Your browser opens at <http://localhost:8000>. Choose a name, pick a difficulty and accept Blue's challenge.
-
-### With Docker
-
-```bash
-docker build -t poke-ai .
-docker run -p 8000:8000 poke-ai
-```
-
-The container uses Puter, so read the note below first.
-
-## Choose a model
-
-| Provider | Command | What it needs |
-|---|---|---|
-| Ollama | `python play.py --provider ollama --model qwen2.5:7b` | [Ollama](https://ollama.com) running on your computer |
-| Gemini | `python play.py --provider gemini` | `GEMINI_API_KEY` set in your environment |
-| Puter (default) | `python play.py` | See the note below |
-
-> [!WARNING]
-> The Puter address this project uses stopped responding (last checked December 2026), so choose Ollama or Gemini. When no model answers, Blue still plays, but just uses the first move available unless the ranker finds an obvious choice.
-
-To change the battle format, Blue's team and other settings, run `python play.py --wizard`.
-
-## How it's organised
-
-| File | What it does |
+| Level | How Blue plays |
 |---|---|
-| `play.py` | Opens the browser and starts everything |
-| `AI.py` | Starts the Showdown server and runs battles and rematches |
-| `assistant_player.py` | Blue: reads the battle, chooses actions and chats |
-| `battle_hybrid.py` | The rules-based ranker |
-| `prompt_builder.py` | Describes the battle to the model |
-| `llm_client.py` | Connects to Gemini, Ollama and Puter |
-| `config_manager.py` | Teams, settings and the setup wizard |
-| `pokemon-showdown/` | A copy of the Showdown server, under its own MIT licence |
+| Easy | Tries each move once, and often takes a worse one |
+| Medium | Tries every option against your two likeliest replies |
+| Hard | Tries every option against three replies, then plays two more turns ahead |
+
+Type in the box to talk back to Blue. He answers.
+
+## How Blue works
+
+1. **He tests his options.** The battle runs on [Pokémon Showdown's](https://github.com/smogon/pokemon-showdown) rules, in your browser. Blue copies the battle, plays each option out against what you might do, and scores the result.
+2. **He doesn't peek.** Before thinking, he swaps your real team for what he has seen so far. Moves, items, abilities and stats you haven't shown are replaced with ordinary guesses. His copies use different dice, so he can't foresee critical hits or misses either.
+3. **A language model gives him a voice.** When two or three options are about equally good, Gemma 4 picks the one that suits his style. It also writes his lines. If it's slow, unavailable or over the free daily limit, the game carries on with his own choice and some stock lines.
+
+`npm run arena` plays Blue against simple opponents, so you can check that a change really makes him stronger.
+
+## Running it yourself
+
+You need Node 22 or newer. Blue's voice uses Cloudflare Workers AI, so `npm run dev` asks you to sign in to Cloudflare; put your own account ID in `wrangler.jsonc` first.
+
+```
+npm install
+npm run dev      # play at http://localhost:8787
+npm test
+npm run deploy
+```
+
+| Path | What's there |
+|---|---|
+| `src/engine/` | Rules, teams, what Blue has seen, and how he decides |
+| `src/battle.worker.js` | Runs a battle in the background of the page |
+| `src/server/` | The small server that asks the language model |
+| `src/ui/` | The page |
+
+## The first version
+
+This began as a Python bot that played on a bundled Showdown server, where only one person could play at a time. It's kept under the [`python-version`](https://github.com/Anasarfeen123/poke-ai/tree/python-version) tag.
 
 ## Credits
 
-Built on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) and [poke-env](https://github.com/hsahovic/poke-env). This is an unofficial fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company.
+The code is under the [MIT licence](LICENSE). Battle rules come from Pokémon Showdown through the [@pkmn](https://github.com/pkmn/ps) packages, also MIT. Sprites and sounds load from Pokémon Showdown and aren't part of this repo. The fonts are Pixelify Sans and Atkinson Hyperlegible Next.
+
+This is an unofficial fan project. Pokémon belongs to Nintendo, Game Freak and The Pokémon Company, who have nothing to do with it.

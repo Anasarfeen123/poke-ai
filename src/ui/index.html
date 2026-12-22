@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rival Battle: beat Blue, the AI who talks back</title>
+  <meta name="description" content="A Pokémon battle against Blue, a rival who thinks for himself and trash-talks you the whole way. Free, in your browser, no account.">
+  <meta name="theme-color" content="#c4202f">
+  <meta property="og:title" content="Rival Battle">
+  <meta property="og:description" content="Battle Blue, an AI rival who talks back.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/pixel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="setup" class="setup">
+    <section class="half red">
+      <div class="inner">
+        <h1>Rival Battle</h1>
+        <p class="pitch">You're Red. Beat Blue in a six-on-six Pokémon battle. He thinks for himself, and he never shuts up.</p>
+        <fieldset class="choice" id="kinds"><legend>Teams</legend>
+          <label><input type="radio" name="kind" value="classic" checked><span><b>Classic</b> Red's and Blue's own teams</span></label>
+          <label><input type="radio" name="kind" value="random"><span><b>Random</b> Six surprises each, every time</span></label>
+        </fieldset>
+        <div class="teamhead"><h2 id="teamtitle">Who goes first?</h2><button type="button" id="shuffle" class="plain" hidden>New team</button></div>
+        <div id="team" class="team" role="radiogroup" aria-labelledby="teamtitle"></div>
+        <p id="leadinfo" class="leadinfo"></p>
+      </div>
+    </section>
+    <section class="half blue">
+      <div class="inner">
+        <img class="rival" src="https://play.pokemonshowdown.com/sprites/trainers/blue.png" width="80" height="80" alt="Blue">
+        <p class="bubble" id="taunt">Hey, Red! What took you so long?</p>
+        <fieldset class="choice" id="levels"><legend>How good is Blue?</legend>
+          <label><input type="radio" name="level" value="easy"><span><b>Easy</b> Slips up often</span></label>
+          <label><input type="radio" name="level" value="medium" checked><span><b>Medium</b> Tests every move first</span></label>
+          <label><input type="radio" name="level" value="hard"><span><b>Hard</b> Plans turns ahead</span></label>
+        </fieldset>
+        <button type="button" id="start" class="go" disabled>Loading...</button>
+        <p id="record" class="record"></p>
+      </div>
+    </section>
+    <footer>
+      <p>Blue only knows what you've shown him, so he can't peek at your team. What you type to him goes to an AI service to write his reply, and isn't saved.</p>
+      <p>An unofficial fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company. Battles use <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown's</a> rules and sprites. <a href="https://github.com/Anasarfeen123/poke-ai">Source code</a></p>
+    </footer>
+  </main>
+
+  <main id="battle" class="battle" hidden>
+    <header class="bar">
+      <span id="turn">Turn 1</span><span id="field" class="field"></span>
+      <button type="button" id="sound" class="plain" aria-pressed="false">Sound: off</button>
+      <button type="button" id="quit" class="plain">Give up</button>
+    </header>
+    <div class="stage">
+      <div class="scene" id="scene">
+        <div class="ground far"></div><div class="ground near"></div>
+        <img class="trainer" src="https://play.pokemonshowdown.com/sprites/trainers/blue.png" width="80" height="80" alt="">
+        <p class="bubble talk" id="line" aria-live="polite" hidden></p>
+        <img class="mon foe" id="foe" alt=""><img class="mon mine" id="mine" alt="">
+        <div class="hud" id="foehud"></div><div class="hud own" id="minehud"></div>
+        <div id="result" class="result" hidden></div>
+      </div>
+      <p class="textbox" id="text" aria-live="polite"></p>
+    </div>
+    <section class="controls" id="controls" aria-label="Your move">
+      <h2 id="ask">What will you do?</h2>
+      <div class="moves" id="moves"></div>
+      <p class="about" id="about"></p>
+      <h2 class="benchhead" id="benchhead">Switch</h2>
+      <div class="bench" id="bench"></div>
+    </section>
+    <form class="say" id="say">
+      <label for="words">Talk back to Blue</label>
+      <input id="words" maxlength="140" autocomplete="off" placeholder="You're going down"><button>Say it</button>
+    </form>
+    <details class="log"><summary>Battle log</summary><ol id="log"></ol></details>
+  </main>
+  <noscript><p style="padding:2rem">Rival Battle needs JavaScript to run.</p></noscript>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
