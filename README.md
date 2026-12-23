@@ -1,10 +1,16 @@
+<div align="center">
+
 # Rival Battle
 
 Battle Blue, a Pokémon rival who thinks for himself and trash-talks you the whole way. It runs in your browser, with no account and nothing to install.
 
-**[Play it here](https://rival-battle.mobius-api-monitor.workers.dev)**
+[![Play it here](https://img.shields.io/badge/Play%20it%20here-a84b00?style=for-the-badge)](https://rival-battle.mobius-api-monitor.workers.dev)
+
+[![Tests](https://github.com/Anasarfeen123/poke-ai/actions/workflows/test.yml/badge.svg)](https://github.com/Anasarfeen123/poke-ai/actions/workflows/test.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-59636e)](LICENSE)
 
 ![A battle in progress: Blue's Pokémon on the far side, yours in front, and Blue taunting you in a speech bubble](docs/battle.png)
+
+</div>
 
 ## Playing
 
